@@ -15,10 +15,35 @@ service cloud.firestore {
         // `request.resource` exists only on writes. Using it in a read rule
         // denies the owner's own get/list.
         allow read: if signedInAs(uid);
-        allow create, update: if signedInAs(uid) && request.resource.data.ownerUid == uid;
+        allow create, update: if signedInAs(uid)
+          && request.resource.data.ownerUid == uid
+          && (!('stageJson' in request.resource.data)
+            || (request.resource.data.stageJson is string
+              && request.resource.data.stageJson.size() < 800000))
+          && (!('outlineJson' in request.resource.data)
+            || request.resource.data.outlineJson == null
+            || (request.resource.data.outlineJson is string
+              && request.resource.data.outlineJson.size() < 800000));
         allow delete: if signedInAs(uid) && resource.data.ownerUid == uid;
         match /scenes/{sceneId} {
-          allow read, write: if signedInAs(uid);
+          allow read: if signedInAs(uid);
+          // Legacy docs store the scene object under `scene`. Encoded docs store
+          // a versioned JSON string so nested arrays (tables, paths) are legal.
+          allow create, update: if signedInAs(uid)
+            && (
+              (
+                request.resource.data.keys().hasOnly(['scene'])
+                && request.resource.data.scene is map
+              )
+              || (
+                request.resource.data.keys().hasOnly(['version', 'sceneJson', 'order'])
+                && request.resource.data.version == 2
+                && request.resource.data.sceneJson is string
+                && request.resource.data.sceneJson.size() < 800000
+                && request.resource.data.order is number
+              )
+            );
+          allow delete: if signedInAs(uid);
         }
       }
 

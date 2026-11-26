@@ -32,6 +32,7 @@ import {
   stageDeletionEpoch,
   stageDeletionSettled,
 } from '@/lib/utils/deleted-stages';
+import { reportStageSaveStatus } from '@/lib/store/stage-save-status';
 
 const log = createLogger('StageStore');
 
@@ -1122,6 +1123,7 @@ function startFlushRound(): FlushRound | null {
 
   const run = (async () => {
     try {
+      reportStageSaveStatus({ state: 'saving', stageId });
       const result = await persistDirtySnapshot(stageId, dirtySnapshot, snapshot, capturedEpoch);
       // A fenced drop persisted nothing. For the pending map that is
       // equivalent to "no failures" (nothing to retry; the deletion path owns
@@ -1154,10 +1156,22 @@ function startFlushRound(): FlushRound | null {
           },
         });
       }
+      if (staleDropped) {
+        reportStageSaveStatus({ state: 'idle', stageId });
+      } else if (failedKeys.size > 0) {
+        reportStageSaveStatus({ state: 'error', stageId });
+      } else {
+        reportStageSaveStatus({ state: 'idle', stageId });
+      }
       recordFlushOutcome(failedKeys.size > 0);
       return failedKeys;
     } catch (error) {
       log.error(`Failed to flush pending stage changes for ${stageId}:`, error);
+      reportStageSaveStatus({
+        state: 'error',
+        stageId,
+        message: error instanceof Error ? error.message : 'Save failed',
+      });
       recordFlushOutcome(true);
       throw error;
     } finally {

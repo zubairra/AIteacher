@@ -23,6 +23,10 @@ import type {
   StudentStore,
   TutorSessionRecord,
 } from '@/lib/student/turn-types';
+import {
+  tryDecodeSceneDocument,
+  tryDecodeStageFromLessonData,
+} from '@/lib/persistence/firestore-document-codec';
 
 function jsonSafe<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -88,22 +92,21 @@ export class FirestoreStudentStore implements StudentStore {
     const [snapshot, scenes] = await Promise.all([lesson.get(), lesson.collection('scenes').get()]);
     if (!snapshot.exists) return null;
     const data = snapshot.data() ?? {};
+    const decodedStage = tryDecodeStageFromLessonData(data);
     const stage =
-      data.stage && typeof data.stage === 'object'
-        ? (data.stage as Record<string, unknown>)
+      decodedStage && typeof decodedStage === 'object'
+        ? (decodedStage as Record<string, unknown>)
         : { name: data.name, teacherLesson: data.teacherLesson };
     const teacherLesson =
       stage.teacherLesson && typeof stage.teacherLesson === 'object'
         ? (stage.teacherLesson as Record<string, unknown>)
         : undefined;
     const sceneValues = scenes.docs
-      .map((item) => {
-        const row = item.data();
-        return row.scene ?? row;
-      })
+      .map((item) => tryDecodeSceneDocument(item.data()))
+      .filter((scene): scene is Record<string, unknown> => !!scene && typeof scene === 'object')
       .sort((left, right) => {
-        const leftOrder = typeof left?.order === 'number' ? left.order : 0;
-        const rightOrder = typeof right?.order === 'number' ? right.order : 0;
+        const leftOrder = typeof left.order === 'number' ? left.order : 0;
+        const rightOrder = typeof right.order === 'number' ? right.order : 0;
         return leftOrder - rightOrder;
       });
     return {
