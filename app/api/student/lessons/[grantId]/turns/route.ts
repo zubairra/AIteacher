@@ -16,6 +16,9 @@ import {
   type TurnFailure,
 } from '@/lib/server/student/tutor-turn';
 
+/** Tutor replies are short, focused turns; cap output so one reply cannot run away. */
+const TUTOR_MAX_OUTPUT_TOKENS = 1500;
+
 export const runtime = 'nodejs';
 
 const log = createLogger('Student Tutor');
@@ -109,6 +112,7 @@ export async function POST(request: Request, context: { params: Promise<{ grantI
             model: resolved.model,
             messages: [{ role: 'system' as const, content: input.system }, ...input.messages],
             abortSignal: input.signal ?? signal,
+            maxOutputTokens: TUTOR_MAX_OUTPUT_TOKENS,
           },
           'student-tutor',
           undefined,
@@ -126,6 +130,7 @@ export async function POST(request: Request, context: { params: Promise<{ grantI
             model: resolved.model,
             messages: [{ role: 'system' as const, content: input.system }, ...input.messages],
             abortSignal: input.signal ?? signal,
+            maxOutputTokens: TUTOR_MAX_OUTPUT_TOKENS,
           },
           'student-tutor',
           resolved.thinkingConfig,
