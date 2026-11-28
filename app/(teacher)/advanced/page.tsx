@@ -123,7 +123,7 @@ const initialFormState: FormState = {
   vocationalTestMode: false,
 };
 
-function LegacyOpenMaicHomePage() {
+function AdvancedStudioPage() {
   const { t } = useI18n();
   const { theme, setTheme } = useTheme();
   const router = useRouter();
@@ -696,7 +696,7 @@ function LegacyOpenMaicHomePage() {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 flex flex-col items-center p-4 pt-16 md:p-8 md:pt-16 overflow-x-hidden">
+    <div className="relative min-h-[calc(100dvh-4rem)] w-full bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 flex flex-col items-center p-4 pt-16 md:p-8 md:pt-16 overflow-x-hidden">
       <input
         ref={fileInputRef}
         type="file"
@@ -716,7 +716,7 @@ function LegacyOpenMaicHomePage() {
       {/* ═══ Top-right pill (unchanged) ═══ */}
       <div
         ref={toolbarRef}
-        className="fixed top-4 right-4 z-50 flex items-center gap-1 bg-white/60 dark:bg-gray-800/60 backdrop-blur-md px-2 py-1.5 rounded-full border border-gray-100/50 dark:border-gray-700/50 shadow-sm"
+        className="absolute top-4 right-4 z-30 flex items-center gap-1 bg-white/60 dark:bg-gray-800/60 backdrop-blur-md px-2 py-1.5 rounded-full border border-gray-100/50 dark:border-gray-700/50 shadow-sm"
       >
         {/* Language Selector */}
         <LanguageSwitcher onOpen={() => setThemeOpen(false)} />
@@ -825,9 +825,7 @@ function LegacyOpenMaicHomePage() {
       >
         {/* ── Logo ── */}
         <div className="relative" data-pro-morph="lockup">
-          <motion.img
-            src="/logo-horizontal.png"
-            alt="OpenMAIC"
+          <motion.h1
             initial={heroEnter({ opacity: 0, scale: 0.9 })}
             animate={{ opacity: 1, scale: 1 }}
             transition={{
@@ -836,8 +834,10 @@ function LegacyOpenMaicHomePage() {
               stiffness: 200,
               damping: 20,
             }}
-            className="h-12 md:h-16 mb-2 -ml-2 md:-ml-3"
-          />
+            className="mb-2 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl dark:text-white"
+          >
+            OrbitTeach <span className="text-violet-600 dark:text-violet-300">Studio</span>
+          </motion.h1>
           {workbenchEntryEnabled ? (
             <div
               className="absolute left-full top-0 ml-1.5 mt-[10px] md:ml-2 md:mt-[14px]"
@@ -1336,8 +1336,12 @@ function LegacyOpenMaicHomePage() {
       />
 
       {/* Footer — flows with content, at the very end */}
-      <div className="mt-auto pt-12 pb-4 text-center text-xs text-muted-foreground/40">
-        OpenMAIC Open Source Project
+      <div className="mt-auto pt-12 pb-4 text-center text-xs text-muted-foreground">
+        Advanced Studio is part of OrbitTeach, built on{' '}
+        <a href="/credits" className="underline underline-offset-2 hover:text-foreground">
+          OpenMAIC
+        </a>{' '}
+        (MIT).
       </div>
     </div>
   );
@@ -1883,5 +1887,5 @@ function ClassroomCard({
 }
 
 export default function Page() {
-  return <LegacyOpenMaicHomePage />;
+  return <AdvancedStudioPage />;
 }

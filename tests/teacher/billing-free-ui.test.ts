@@ -46,6 +46,7 @@ describe('pricing UI while billing is off', () => {
       'Create Lesson',
       'Saved Lessons',
       'Whiteboard',
+      'Advanced Studio',
       'Settings',
     ]);
     expect(visibleTeacherNav(true).map((item) => item.label)).toEqual([
@@ -53,6 +54,7 @@ describe('pricing UI while billing is off', () => {
       'Create Lesson',
       'Saved Lessons',
       'Whiteboard',
+      'Advanced Studio',
       'Plans',
       'School',
       'Settings',
