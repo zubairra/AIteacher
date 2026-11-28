@@ -1,5 +1,6 @@
 export const STUDENT_NAV = [
   { href: '/learn', label: 'Home' },
+  { href: '/learn/join', label: 'Join lesson' },
   { href: '/learn/progress', label: 'Progress' },
   { href: '/learn/profile', label: 'Profile' },
 ] as const;

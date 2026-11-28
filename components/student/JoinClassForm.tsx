@@ -24,13 +24,17 @@ export function JoinClassForm({ initialCode = '' }: { initialCode?: string }) {
       });
       const body = await response.json().catch(() => null);
       if (!response.ok || !body?.success) {
-        setError(body?.error || 'That code could not be used.');
+        setError(
+          response.status === 401
+            ? 'Your session has expired. Sign in again, then enter the code.'
+            : body?.error || 'That code could not be used. Check it with your teacher.',
+        );
         return;
       }
       setClassName(body.className);
       setLessons(body.lessons ?? []);
     } catch {
-      setError('That code could not be used.');
+      setError('Could not reach OrbitTeach. Check your connection and try again.');
     } finally {
       setPending(false);
     }
@@ -39,19 +43,21 @@ export function JoinClassForm({ initialCode = '' }: { initialCode?: string }) {
   return (
     <div className="max-w-lg space-y-4">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Join a class</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Enter the code your teacher shared. You will see the lessons in that class.
+        <h1 className="text-3xl font-semibold tracking-tight">Join a lesson</h1>
+        <p id="join-code-help" className="mt-2 text-sm text-slate-600">
+          Enter the 6-character class code your teacher shared. You will see the lessons in that class.
         </p>
       </header>
       <form onSubmit={(event) => void join(event)} className="space-y-3">
         <label className="block text-sm font-medium text-slate-800">
-          Join code
+          Class code
           <input
             className="mt-1 min-h-12 w-full rounded-xl border border-slate-300 px-3 font-mono tracking-widest uppercase"
             value={code}
             autoCapitalize="characters"
             autoComplete="off"
+            maxLength={9}
+            aria-describedby="join-code-help"
             onChange={(event) => setCode(event.target.value)}
           />
         </label>
@@ -62,7 +68,7 @@ export function JoinClassForm({ initialCode = '' }: { initialCode?: string }) {
         ) : null}
         <button
           type="submit"
-          className="min-h-11 rounded-xl bg-orange-600 px-4 text-sm font-semibold text-white disabled:opacity-50"
+          className="min-h-11 rounded-xl bg-blue-700 px-5 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-50"
           disabled={pending || code.trim().length === 0}
         >
           {pending ? 'Joining…' : 'Join'}

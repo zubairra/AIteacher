@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, LayoutDashboard, LineChart, UserRound } from 'lucide-react';
+import { BookOpen, KeyRound, LayoutDashboard, LineChart, UserRound } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 import { SignOutButton } from '@/components/teacher/SignOutButton';
@@ -8,6 +8,7 @@ import { STUDENT_NAV } from '@/lib/student/nav';
 
 const ICONS = {
   '/learn': LayoutDashboard,
+  '/learn/join': KeyRound,
   '/learn/progress': LineChart,
   '/learn/profile': UserRound,
 } as const;

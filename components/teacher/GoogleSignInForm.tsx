@@ -9,7 +9,10 @@ import { createGoogleAuthProvider, getFirebaseClient } from '@/lib/firebase/clie
 
 export function GoogleSignInForm({ next = '/learn' }: { next?: string }) {
   const router = useRouter();
-  const [role, setRole] = useState<'teacher' | 'student'>('teacher');
+  const [role, setRole] = useState<'teacher' | 'student'>(
+    // Arriving from a join code or share link means a student is signing in.
+    next.startsWith('/learn/join') || next.startsWith('/learn/share') ? 'student' : 'teacher',
+  );
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -140,6 +143,23 @@ export function GoogleSignInForm({ next = '/learn' }: { next?: string }) {
           </span>
           {pending ? 'Connecting…' : 'Continue with Google'}
         </button>
+        <p className="mt-6 text-center text-sm text-slate-600">
+          Student with a class code?{' '}
+          <a href="/learn/join" className="font-semibold text-blue-800 underline underline-offset-2">
+            Join a lesson
+          </a>
+        </p>
+        <p className="mt-4 text-center text-xs text-slate-500">
+          By continuing you agree to the{' '}
+          <a href="/terms" className="underline underline-offset-2">
+            Terms
+          </a>{' '}
+          and{' '}
+          <a href="/privacy" className="underline underline-offset-2">
+            Privacy Policy
+          </a>
+          .
+        </p>
       </section>
     </main>
   );
