@@ -12,7 +12,7 @@ export function BillingPausedNote({ title = 'Plans' }: { title?: string }) {
       </p>
       <h1 className="mt-3 text-3xl font-bold tracking-tight">Free for now</h1>
       <p className="mt-4 text-base leading-7 text-slate-700 dark:text-slate-300">
-        Lessons are free while SmartBoard AI earns your trust. Plans, chalks, top-ups, and school
+        Lessons are free while OrbitTeach earns your trust. Plans, chalks, top-ups, and school
         billing are turned off. You can generate lessons without a subscription.
       </p>
       <Link

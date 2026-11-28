@@ -41,7 +41,7 @@ function LessonCard({ lesson }: { lesson: TeacherLessonListItem }) {
         </p>
       ) : null}
       {!lesson.isTeacherLesson ? (
-        <p className="mt-2 text-xs text-slate-400">Legacy OpenMAIC lesson</p>
+        <p className="mt-2 text-xs text-slate-400">Advanced Studio lesson</p>
       ) : null}
       <div className="mt-auto flex items-end justify-between gap-3 pt-6">
         <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
@@ -113,7 +113,7 @@ export function TeacherDashboard({
           </h1>
           <p className="mt-3 max-w-xl text-base leading-7 text-slate-600 dark:text-slate-300">
             {showAll
-              ? 'Open and continue editing lessons created in SmartBoard AI or OpenMAIC.'
+              ? 'Open and continue editing lessons created in OrbitTeach or Advanced Studio.'
               : 'Create clear, classroom-ready teaching materials while you stay in control of the lesson.'}
           </p>
         </div>

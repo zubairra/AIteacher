@@ -30,9 +30,9 @@ import { ProSwapWatcher } from '@/components/workbench/ProSwapWatcher';
 import '@fontsource-variable/inter';
 
 export const metadata: Metadata = {
-  title: 'SmartBoard AI',
+  title: 'OrbitTeach',
   description:
-    'AI-assisted lesson preparation for human teachers and physical classrooms, built on OpenMAIC.',
+    'OrbitTeach: AI-assisted lesson preparation for teachers and a personal AI tutor for students. Built on OpenMAIC.',
 };
 
 export default function RootLayout({

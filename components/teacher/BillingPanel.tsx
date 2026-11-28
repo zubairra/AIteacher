@@ -91,7 +91,7 @@ export function BillingPanel({ initial }: { initial: TeacherBillingView }) {
         key: result.keyId,
         ...(result.subscriptionId ? { subscription_id: result.subscriptionId } : {}),
         ...(result.orderId ? { order_id: result.orderId } : {}),
-        name: 'SmartBoard AI',
+        name: 'OrbitTeach',
         description,
         theme: { color: '#6d28d9' },
         handler: () => {

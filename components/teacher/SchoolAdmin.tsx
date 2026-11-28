@@ -81,7 +81,7 @@ export function SchoolAdmin({ initial }: { initial: Record<string, unknown> | nu
         <p className="mt-4 text-base leading-7 text-slate-600">
           A school plan is one annual bill for at least {CHALK_PLANS.school.minSeats} teachers, with{' '}
           {CHALK_PLANS.school.chalksPerSeatPerWeek} chalks per seat each week in a shared pool. The
-          bill is still yearly. A 30-day pilot can be granted by SmartBoard. Ask the owner to run
+          bill is still yearly. A 30-day pilot can be granted by OrbitTeach. Ask the owner to run
           the pilot script for your Google account, then return here to invite teachers.
         </p>
       </section>
