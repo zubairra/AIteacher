@@ -10,7 +10,7 @@
     "close": "Close"
   },
   "home": {
-    "slogan": "Generative Learning in Multi-Agent Interactive Classroom",
+    "slogan": "Multi-agent interactive classrooms, inside your OrbitTeach workspace",
     "greetingWithName": "Hi, {{name}}"
   },
   "toolbar": {
@@ -542,7 +542,7 @@
       "panRight": "Pan right",
       "collapseAxis": "Collapse to axis",
       "expandTrack": "Expand track",
-      "emptyHint": "Drag actions onto the axis to start, or let MAIC Agent generate narration.",
+      "emptyHint": "Drag actions onto the axis to start, or let the AI assistant generate narration.",
       "speechPlaceholder": "Enter this narration line…",
       "reorder": "Drag to reorder",
       "moveLeft": "Move left",

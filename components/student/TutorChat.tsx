@@ -198,8 +198,8 @@ export function TutorChat({
   const lastUser = [...messages].reverse().find((message) => message.role === 'user');
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="space-y-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <aside className="min-w-0 space-y-3">
         <button
           type="button"
           className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800"
@@ -234,7 +234,7 @@ export function TutorChat({
           )}
         </ul>
       </aside>
-      <section className="flex min-h-[70vh] flex-col rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <section className="flex min-h-[70vh] min-w-0 flex-col rounded-3xl border border-slate-200 bg-white shadow-sm">
         <header className="border-b border-slate-100 px-4 py-4 sm:px-6">
           <p className="text-xs font-semibold uppercase tracking-wide text-orange-700">Lesson</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
@@ -329,13 +329,13 @@ export function TutorChat({
             void send(draft);
           }}
         >
-          <fieldset className="mb-3">
+          <fieldset className="mb-3 min-w-0">
             <legend className="sr-only">Tutor mode</legend>
             <div className="flex gap-2 overflow-x-auto pb-1">
               {TUTOR_MODES.map((item) => (
                 <label
                   key={item}
-                  className={`shrink-0 cursor-pointer rounded-full px-3 py-2 text-xs font-semibold ${
+                  className={`relative shrink-0 cursor-pointer rounded-full px-3 py-2 text-xs font-semibold ${
                     mode === item ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700'
                   }`}
                 >

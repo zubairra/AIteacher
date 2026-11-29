@@ -67,7 +67,7 @@ export function StudentShell({
       <main className="mx-auto w-full max-w-6xl px-4 py-6 pb-24 md:pb-10">{children}</main>
       <nav
         aria-label="Student"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-slate-200 bg-white md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white md:hidden"
       >
         {STUDENT_NAV.map((item) => {
           const active =

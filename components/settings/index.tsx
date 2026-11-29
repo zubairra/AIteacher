@@ -45,6 +45,7 @@ import {
   Boxes,
   GraduationCap,
   Sparkles,
+  BookOpen,
 } from 'lucide-react';
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { useSettingsStore } from '@/lib/store/settings';
@@ -899,19 +900,36 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="h-[85vh] p-0 gap-0 block" showCloseButton={false}>
+      <DialogContent
+        className="block h-[85vh] max-w-[calc(100%-1rem)] gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-3/4" showCloseButton={false}>
         <DialogTitle className="sr-only">{t('settings.title')}</DialogTitle>
         <DialogDescription className="sr-only">{t('settings.description')}</DialogDescription>
-        <div className="flex h-full overflow-hidden">
+        <div className="flex h-full flex-col overflow-hidden sm:flex-row">
           {/* Left Sidebar - Navigation */}
-          <div className="flex-shrink-0 bg-muted/30 p-3 space-y-1" style={{ width: sidebarWidth }}>
+          <div
+            className="w-full flex-shrink-0 border-b border-slate-200 bg-slate-50/80 p-2 dark:border-slate-800 dark:bg-slate-900/60 sm:w-[var(--settings-sidebar-width)] sm:border-b-0 sm:p-3"
+            style={{ '--settings-sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
+          >
+            {/* OrbitTeach brand mark: same badge as the workspace header. */}
+            <div className="mb-3 hidden items-center gap-2.5 border-b border-slate-200 px-2 pb-3 dark:border-slate-800 sm:flex">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-violet-600 text-white shadow-sm">
+                <BookOpen className="size-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold leading-none">OrbitTeach</span>
+                <span className="mt-1 block truncate text-xs text-slate-500 dark:text-slate-400">
+                  Studio settings
+                </span>
+              </span>
+            </div>
+            <div className="flex gap-1 overflow-x-auto sm:block sm:space-y-1 sm:overflow-visible">
             <button
               onClick={() => setActiveSection('token-plan')}
               className={cn(
-                'w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors text-left min-w-0',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm transition-colors sm:w-full sm:min-w-0 sm:gap-3',
                 activeSection === 'token-plan'
-                  ? 'bg-primary/10 text-primary font-medium'
-                  : 'hover:bg-muted',
+                  ? 'bg-violet-100 font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white',
               )}
             >
               <CreditCard className="h-4 w-4 shrink-0" />
@@ -921,10 +939,10 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
             <button
               onClick={() => setActiveSection('model-services')}
               className={cn(
-                'w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors text-left min-w-0',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm transition-colors sm:w-full sm:min-w-0 sm:gap-3',
                 activeSection === 'model-services'
-                  ? 'bg-primary/10 text-primary font-medium'
-                  : 'hover:bg-muted',
+                  ? 'bg-violet-100 font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white',
               )}
             >
               <Boxes className="h-4 w-4 shrink-0" />
@@ -934,10 +952,10 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
             <button
               onClick={() => setActiveSection('course-models')}
               className={cn(
-                'w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors text-left min-w-0',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm transition-colors sm:w-full sm:min-w-0 sm:gap-3',
                 activeSection === 'course-models'
-                  ? 'bg-primary/10 text-primary font-medium'
-                  : 'hover:bg-muted',
+                  ? 'bg-violet-100 font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white',
               )}
             >
               <GraduationCap className="h-4 w-4 shrink-0" />
@@ -947,10 +965,10 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
             <button
               onClick={() => setActiveSection('skills')}
               className={cn(
-                'w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors text-left min-w-0',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm transition-colors sm:w-full sm:min-w-0 sm:gap-3',
                 activeSection === 'skills'
-                  ? 'bg-primary/10 text-primary font-medium'
-                  : 'hover:bg-muted',
+                  ? 'bg-violet-100 font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white',
               )}
             >
               <Sparkles className="h-4 w-4 shrink-0" />
@@ -960,21 +978,22 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
             <button
               onClick={() => setActiveSection('general')}
               className={cn(
-                'w-full flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors text-left min-w-0',
+                'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm transition-colors sm:w-full sm:min-w-0 sm:gap-3',
                 activeSection === 'general'
-                  ? 'bg-primary/10 text-primary font-medium'
-                  : 'hover:bg-muted',
+                  ? 'bg-violet-100 font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-200'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white',
               )}
             >
               <Settings className="h-4 w-4 shrink-0" />
               <span className="truncate">{t('settings.systemSettings')}</span>
             </button>
+            </div>
           </div>
 
           {/* Sidebar resize handle */}
           <div
             onMouseDown={(e) => handleResizeStart(e)}
-            className="flex-shrink-0 w-[5px] cursor-col-resize group flex justify-center"
+            className="group hidden w-[5px] flex-shrink-0 cursor-col-resize justify-center sm:flex"
           >
             <div className="w-px h-full bg-border group-hover:bg-primary/50 transition-colors" />
           </div>
@@ -982,7 +1001,7 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
           {/* Right - Configuration Panel */}
           <div className="flex-1 flex flex-col overflow-hidden min-w-0">
             {/* Header */}
-            <div className="flex items-center justify-between p-5 border-b">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800 sm:p-5">
               <div className="flex items-center gap-3">{getHeaderContent()}</div>
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={() => onOpenChange(false)}>
@@ -994,7 +1013,7 @@ export function SettingsDialog({ open, onOpenChange, initialSection }: SettingsD
             {/* Content */}
             <div
               className={cn(
-                'p-5',
+                'p-4 sm:p-5',
                 activeSection === 'model-services'
                   ? 'flex min-h-0 flex-1 flex-col pt-3'
                   : 'flex-1 overflow-y-auto',
