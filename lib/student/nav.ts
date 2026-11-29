@@ -44,6 +44,20 @@ export function isShareToken(value: string): boolean {
 
 export const JOIN_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+/**
+ * First candidate that is not already assigned. A taken code is never returned,
+ * including when every candidate is taken.
+ */
+export function firstFreeJoinCode(
+  candidates: readonly string[],
+  taken: ReadonlySet<string>,
+): string | null {
+  for (const code of candidates) {
+    if (!taken.has(code)) return code;
+  }
+  return null;
+}
+
 export function normalizeJoinCode(value: string): string | null {
   const compact = value.replace(/[\s-]+/g, '').toUpperCase();
   if (compact.length !== 6) return null;

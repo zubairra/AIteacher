@@ -73,6 +73,20 @@ function normalizeMathTextPadding(value: string): string {
   return value.slice(leading[0].length, value.length - trailing[0].length);
 }
 
+/**
+ * Whether the text between one pair of `$` delimiters is a formula.
+ * Currency and ordinary prose stay literal. `nextCharacter` is the character
+ * immediately after the closing `$`, the same signal the Markdown tokenizer uses.
+ */
+export function isSingleDollarMath(rawInner: string, nextCharacter = ''): boolean {
+  return isLikelySingleDollarMath(normalizeMathTextPadding(rawInner), nextCharacter);
+}
+
+/** Formula source after the tokenizer's one-character padding trim. */
+export function singleDollarMathSource(rawInner: string): string {
+  return normalizeMathTextPadding(rawInner);
+}
+
 const officialMathText = math({ singleDollarTextMath: true }).text?.[36];
 
 if (!officialMathText || Array.isArray(officialMathText)) {

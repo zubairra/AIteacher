@@ -11,6 +11,7 @@ import { isGrantId } from '@/lib/student/nav';
 import { studentStore } from '@/lib/server/student/firestore-store';
 import { isUser, requireStudentRequest, reserveStudentTutorQuota } from '@/lib/server/student/http';
 import {
+  examTurnBlock,
   streamTutorTurn,
   submitTutorTurn,
   type TurnFailure,
@@ -76,6 +77,13 @@ export async function POST(request: Request, context: { params: Promise<{ grantI
   if (!grant || grant.studentUid !== user.id) {
     return apiError('INVALID_REQUEST', 404, 'That lesson is not on your account.');
   }
+
+  const blocked = await examTurnBlock(
+    store,
+    user.id,
+    typeof body.sessionId === 'string' ? body.sessionId : undefined,
+  );
+  if (blocked) return turnError(blocked);
 
   let resolved;
   try {

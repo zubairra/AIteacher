@@ -1,7 +1,11 @@
 import type { GradeResult, GradingKey, PublicActivity, PublicSubmission } from './types';
 
-function normalize(value: string): string {
-  return value.trim().toLowerCase().replace(/\s+/g, ' ');
+/**
+ * Compare short and math answers without caring about spaces or `$` delimiters.
+ * `x=5`, `x = 5`, and `$x = 5$` become the same string. Words stay substring matches.
+ */
+export function normalizeAnswer(value: string): string {
+  return value.trim().toLowerCase().replace(/\$/g, '').replace(/\s+/g, '');
 }
 
 export function gradeActivity(
@@ -34,8 +38,8 @@ export function gradeActivity(
       });
       continue;
     }
-    const expected = accept.map(normalize);
-    const received = normalize(given);
+    const expected = accept.map(normalizeAnswer);
+    const received = normalizeAnswer(given);
     const matched =
       activity.kind === 'mcq'
         ? expected.includes(received)

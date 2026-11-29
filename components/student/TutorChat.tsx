@@ -5,6 +5,13 @@ import { useRef, useState } from 'react';
 import { ActivityCard } from './ActivityCard';
 import { TutorMarkdown } from './TutorMarkdown';
 import {
+  EXAM_OPEN_ERROR,
+  EXAM_OPEN_HINT,
+  findOpenExam,
+  replaceTutorMessage,
+  type GradeOutcome,
+} from '@/lib/student/exam';
+import {
   TUTOR_MODE_LABELS,
   TUTOR_MODES,
   type PublicMessage,
@@ -70,25 +77,28 @@ export function TutorChat({
   async function send(text: string, existingId?: string) {
     const message = text.trim();
     if (!message || pending) return;
+    const examOpen = Boolean(findOpenExam(messages));
     const id = existingId || clientMessageId();
     setPending(true);
     setError(null);
     setSavedNote(null);
-    setDraft('');
+    if (!examOpen) setDraft('');
     setStreamingText('');
     const controller = new AbortController();
     abortRef.current = controller;
-    setMessages((current) => [
-      ...current.filter((item) => item.id !== 'pending-user'),
-      {
-        id: 'pending-user',
-        role: 'user',
-        text: message,
-        mode,
-        createdAt: Date.now(),
-        clientMessageId: id,
-      },
-    ]);
+    if (!examOpen) {
+      setMessages((current) => [
+        ...current.filter((item) => item.id !== 'pending-user'),
+        {
+          id: 'pending-user',
+          role: 'user',
+          text: message,
+          mode,
+          createdAt: Date.now(),
+          clientMessageId: id,
+        },
+      ]);
+    }
     try {
       const response = await fetch(`/api/student/lessons/${grantId}/turns`, {
         method: 'POST',
@@ -103,12 +113,19 @@ export function TutorChat({
       });
       const contentType = response.headers.get('content-type') ?? '';
       if (contentType.includes('ndjson') && response.body) {
-        await readNdjson(response.body);
+        await readNdjson(response.body, message);
         return;
       }
       const body = await response.json().catch(() => null);
       if (!response.ok || !body?.success) {
-        setError(body?.error || 'The tutor could not reply. Try again.');
+        if (response.status === 409) {
+          setDraft(message);
+          setMessages((current) => current.filter((item) => item.id !== 'pending-user'));
+        }
+        setError(
+          body?.error ||
+            (response.status === 409 ? EXAM_OPEN_ERROR : 'The tutor could not reply. Try again.'),
+        );
         return;
       }
       acceptTurn(body.sessionId, body.userMessage, body.assistantMessage);
@@ -143,7 +160,7 @@ export function TutorChat({
     setSavedNote('Saved');
   }
 
-  async function readNdjson(body: ReadableStream<Uint8Array>) {
+  async function readNdjson(body: ReadableStream<Uint8Array>, draftText: string) {
     const reader = body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
@@ -159,13 +176,19 @@ export function TutorChat({
           type?: string;
           text?: string;
           error?: string;
+          errorCode?: string;
           sessionId?: string;
           userMessage?: PublicMessage;
           assistantMessage?: PublicMessage;
         };
         if (event.type === 'delta' && event.text) setStreamingText(event.text);
-        if (event.type === 'error')
+        if (event.type === 'error') {
+          if (event.errorCode === 'EXAM_OPEN') {
+            setDraft(draftText);
+            setMessages((current) => current.filter((item) => item.id !== 'pending-user'));
+          }
           setError(event.error || 'The tutor could not reply. Try again.');
+        }
         if (
           event.type === 'done' &&
           event.sessionId &&
@@ -178,21 +201,29 @@ export function TutorChat({
     }
   }
 
-  async function markAnswer(messageId: string, answers: Record<string, string>) {
-    if (!sessionId) return;
-    setError(null);
+  async function markAnswer(
+    messageId: string,
+    answers: Record<string, string>,
+  ): Promise<GradeOutcome> {
+    if (!sessionId)
+      return { ok: false, error: 'Open the conversation again, then check the exam.' };
     const response = await fetch(`/api/student/sessions/${sessionId}/grade`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ messageId, answers }),
     });
-    const body = await response.json().catch(() => null);
-    if (!response.ok || !body?.success) {
-      setError(body?.error || 'That answer could not be checked.');
-      return;
+    const body = (await response.json().catch(() => null)) as {
+      success?: boolean;
+      error?: string;
+      message?: PublicMessage;
+    } | null;
+    if (!response.ok || !body?.success || !body.message) {
+      return { ok: false, error: body?.error || 'That answer could not be checked.' };
     }
-    setMessages((current) => current.map((item) => (item.id === messageId ? body.message : item)));
+    const graded = body.message;
+    setMessages((current) => replaceTutorMessage(current, graded));
     setSavedNote('Score saved');
+    return { ok: true, message: graded };
   }
 
   const lastUser = [...messages].reverse().find((message) => message.role === 'user');
@@ -289,7 +320,7 @@ export function TutorChat({
                   activity={message.activity}
                   submission={message.submission}
                   disabled={pending}
-                  onSubmit={(answers) => void markAnswer(message.id, answers)}
+                  onSubmit={(answers) => markAnswer(message.id, answers)}
                 />
               ) : null}
               {message.followUps && message.followUps.length > 0 ? (
@@ -352,6 +383,11 @@ export function TutorChat({
               ))}
             </div>
           </fieldset>
+          {findOpenExam(messages) ? (
+            <p id="exam-open-hint" className="mb-2 text-sm text-slate-700">
+              {EXAM_OPEN_HINT}
+            </p>
+          ) : null}
           {error ? (
             <p className="mb-2 text-sm font-medium text-red-700" role="alert">
               {error}
@@ -374,7 +410,8 @@ export function TutorChat({
               placeholder={
                 mode === 'step' ? 'Tell Orbit what you have tried so far' : 'Ask about this lesson'
               }
-              className="min-h-12 flex-1 resize-y rounded-2xl border border-slate-300 px-3 py-2 text-sm"
+              className="min-h-12 min-w-0 flex-1 resize-y rounded-2xl border border-slate-300 px-3 py-2 text-sm"
+              aria-describedby={findOpenExam(messages) ? 'exam-open-hint' : undefined}
               onChange={(event) => setDraft(event.target.value)}
             />
             {pending ? (
@@ -388,7 +425,7 @@ export function TutorChat({
             ) : (
               <button
                 type="submit"
-                className="min-h-12 rounded-2xl bg-orange-600 px-4 text-sm font-semibold text-white disabled:opacity-50"
+                className="min-h-12 shrink-0 rounded-2xl bg-orange-600 px-4 text-sm font-semibold text-white disabled:opacity-50"
                 disabled={!draft.trim()}
               >
                 Send

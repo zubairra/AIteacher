@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { type Firestore } from 'firebase-admin/firestore';
 
 import { firebaseAdminDb } from '@/lib/server/firebase/admin';
-import { JOIN_CODE_ALPHABET } from '@/lib/student/nav';
+import { firstFreeJoinCode, JOIN_CODE_ALPHABET } from '@/lib/student/nav';
 import { emptyLearningProfile } from '@/lib/student/profile';
 import { emptyLearningStats } from '@/lib/student/progress';
 import { decideAbort, decideClaim, decideComplete } from '@/lib/student/turns';
@@ -132,12 +132,18 @@ export class FirestoreStudentStore implements StudentStore {
           name: String(data.name ?? 'My class'),
         };
       }
-      let joinCode = createJoinCode();
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        const taken = await tx.get(this.db.doc(`joinCodes/${joinCode}`));
-        if (!taken.exists) break;
-        joinCode = createJoinCode();
+      const candidates: string[] = [];
+      const taken = new Set<string>();
+      for (let attempt = 0; attempt < 5 && candidates.length < 5; attempt += 1) {
+        const candidate = createJoinCode();
+        if (candidates.includes(candidate)) continue;
+        candidates.push(candidate);
+        const existingCode = await tx.get(this.db.doc(`joinCodes/${candidate}`));
+        if (existingCode.exists) taken.add(candidate);
+        if (firstFreeJoinCode(candidates, taken)) break;
       }
+      const joinCode = firstFreeJoinCode(candidates, taken);
+      if (!joinCode) throw new Error('Could not allocate a class code.');
       const classId = `cls_${randomBytes(9).toString('hex')}`;
       const record = { classId, joinCode, name: 'My class' };
       tx.set(pointer, record);
@@ -341,7 +347,19 @@ export class FirestoreStudentStore implements StudentStore {
       if (!sessionSnap.exists) return;
       const session = asSession(sessionId, sessionSnap.data() ?? {});
       if (!session || session.studentUid !== studentUid) return;
-      tx.set(ref, jsonSafe(decideAbort(session)), { merge: true });
+      const messageSnap = await tx.get(ref.collection('messages'));
+      const hasTutorReply = messageSnap.docs.some((doc) => doc.data().role === 'assistant');
+      if (hasTutorReply) {
+        tx.set(ref, jsonSafe(decideAbort(session)), { merge: true });
+        return;
+      }
+      // No tutor reply: this turn created the conversation and then failed or
+      // was capped. Delete only that new conversation. Older empty sessions
+      // are left in place; see the cleanup proposal in docs/prelaunch-report.md.
+      const keySnap = await tx.get(ref.collection('keys'));
+      for (const doc of messageSnap.docs) tx.delete(doc.ref);
+      for (const doc of keySnap.docs) tx.delete(doc.ref);
+      tx.delete(ref);
     });
   }
 

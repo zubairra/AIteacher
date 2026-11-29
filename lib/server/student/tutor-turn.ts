@@ -1,4 +1,10 @@
 import { gradeActivity } from '@/lib/student/activity';
+import {
+  BLANK_ANSWER_ERROR,
+  EXAM_OPEN_ERROR,
+  findOpenExam,
+  submissionIsAllBlank,
+} from '@/lib/student/exam';
 import { groundLesson } from '@/lib/student/lesson-grounding';
 import { interpretTutorOutput, visibleStreamText } from '@/lib/student/interpret';
 import { buildTutorTranscript } from '@/lib/student/prompt';
@@ -73,6 +79,24 @@ function failure(status: number, code: string, error: string): TurnFailure {
   return { ok: false, status, code, error };
 }
 
+/**
+ * Reject a chat turn while an exam is still open. Returns null when the
+ * student may continue, including when there is no conversation yet.
+ * Does not reserve quota and does not call the model.
+ */
+export async function examTurnBlock(
+  store: StudentStore,
+  studentUid: string,
+  sessionId: string | undefined,
+): Promise<TurnFailure | null> {
+  if (!sessionId || !isSessionId(sessionId)) return null;
+  const session = await store.getSession(studentUid, sessionId);
+  if (!session || session.studentUid !== studentUid) return null;
+  const messages = await store.listMessages(studentUid, session.id);
+  if (!findOpenExam(messages)) return null;
+  return failure(409, 'EXAM_OPEN', EXAM_OPEN_ERROR);
+}
+
 async function prepareTurn(
   deps: {
     store: StudentStore;
@@ -111,6 +135,8 @@ async function prepareTurn(
     if (!existing || existing.grantId !== grant.id) {
       return failure(404, 'NOT_FOUND', 'That conversation was not found.');
     }
+    const openExam = await examTurnBlock(deps.store, input.studentUid, existing.id);
+    if (openExam) return openExam;
     session = { ...existing, mode: input.mode };
   } else {
     const now = deps.now();
@@ -296,8 +322,11 @@ export async function submitTutorTurn(
   const prepared = await prepareTurn(deps, input);
   if (!('prepared' in prepared)) return prepared;
   try {
-    if (!deps.model.generate)
+    if (!deps.model.generate) {
+      await deps.store.applyAbort(input.studentUid, prepared.prepared.sessionId);
+      await prepared.prepared.release();
       return failure(502, 'PROVIDER', 'The tutor could not reply. Try again.');
+    }
     const raw = await deps.model.generate({
       system: prepared.prepared.system,
       messages: prepared.prepared.messages,
@@ -342,8 +371,11 @@ export async function streamTutorTurn(
   try {
     const stream = deps.model.stream;
     if (!stream) {
-      if (!deps.model.generate)
+      if (!deps.model.generate) {
+        await deps.store.applyAbort(input.studentUid, prepared.prepared.sessionId);
+        await prepared.prepared.release();
         return failure(502, 'PROVIDER', 'The tutor could not reply. Try again.');
+      }
       raw = await deps.model.generate({
         system: prepared.prepared.system,
         messages: prepared.prepared.messages,
@@ -393,6 +425,9 @@ export async function gradeTutorMessage(
       stats: await deps.store.getStats(input.studentUid),
     };
 
+  if (submissionIsAllBlank(message.activity, input.answers)) {
+    return failure(400, 'BLANK_SUBMISSION', BLANK_ANSWER_ERROR);
+  }
   const key = await deps.store.getGradingKey(input.studentUid, input.sessionId, message.id);
   const submission = gradeActivity(message.activity, key, input.answers);
   submission.finishedAt = deps.now();

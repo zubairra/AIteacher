@@ -199,6 +199,17 @@ export class MemoryStudentStore implements StudentStore {
   async applyAbort(studentUid: string, sessionId: string): Promise<void> {
     const session = await this.getSession(studentUid, sessionId);
     if (!session) return;
+    const messages = await this.listMessages(studentUid, sessionId);
+    // A brand-new conversation has no tutor reply yet. Drop it when the first
+    // turn fails or is capped. Keep any conversation that already has one.
+    if (!messages.some((message) => message.role === 'assistant')) {
+      this.sessions.delete(sessionId);
+      this.messages.delete(messageKey(studentUid, sessionId));
+      for (const key of [...this.keys.keys()]) {
+        if (key.startsWith(`${studentUid}\n${sessionId}\n`)) this.keys.delete(key);
+      }
+      return;
+    }
     this.sessions.set(sessionId, decideAbort(session));
   }
 
