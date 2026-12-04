@@ -21,6 +21,7 @@ import { createLogger } from '@/lib/logger';
 import { resolveModel, resolveSignedInTeacherModel } from '@/lib/server/resolve-model';
 import { generationSetupResponse } from '@/lib/server/auth/generation-access';
 import { resolveTeacherSessionRequest } from '@/lib/server/auth/session';
+import { studentForbidden } from '@/lib/server/student/http';
 import { parseUserStageRoutes } from '@/lib/server/model-routes';
 import type { ThinkingConfig } from '@/lib/types/provider';
 const log = createLogger('Chat API');
@@ -68,6 +69,10 @@ export async function POST(req: NextRequest) {
     }
 
     const teacher = await resolveTeacherSessionRequest(req);
+    if (teacher) {
+      const denied = await studentForbidden(teacher.id);
+      if (denied) return denied;
+    }
     const {
       model: languageModel,
       apiKey: resolvedApiKey,

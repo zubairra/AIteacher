@@ -3,6 +3,7 @@
 import { BookOpen, KeyRound, LayoutDashboard, LineChart, UserRound } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
+import { SiteFooter } from '@/components/site/SiteFooter';
 import { SignOutButton } from '@/components/teacher/SignOutButton';
 import { STUDENT_NAV } from '@/lib/student/nav';
 
@@ -22,7 +23,7 @@ export function StudentShell({
 }) {
   const pathname = usePathname();
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-950">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-950">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4">
           <a
@@ -64,7 +65,8 @@ export function StudentShell({
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl px-4 py-6 pb-24 md:pb-10">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 md:pb-10">{children}</main>
+      <SiteFooter className="pb-16 md:pb-0" />
       <nav
         aria-label="Student"
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white md:hidden"

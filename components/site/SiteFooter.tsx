@@ -1,6 +1,5 @@
 import Link from 'next/link';
 
-import { OPENMAIC_REPO_URL } from '@/lib/legal/site';
 import { cn } from '@/lib/utils';
 
 export const LEGAL_LINKS = [
@@ -10,7 +9,7 @@ export const LEGAL_LINKS = [
   { href: '/licenses', label: 'Third-party licenses' },
 ] as const;
 
-/** Shared OrbitTeach footer: legal links plus the OpenMAIC acknowledgement. */
+/** Shared OrbitTeach footer. Licence notices live on the legal pages, not here. */
 export function SiteFooter({ className }: { className?: string }) {
   return (
     <footer
@@ -20,18 +19,7 @@ export function SiteFooter({ className }: { className?: string }) {
       )}
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 dark:text-slate-400">
-        <p>
-          OrbitTeach. Built on{' '}
-          <a
-            href={OPENMAIC_REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium underline underline-offset-2 hover:text-slate-900 dark:hover:text-white"
-          >
-            OpenMAIC
-          </a>{' '}
-          (MIT License).
-        </p>
+        <p>OrbitTeach</p>
         <nav aria-label="Legal">
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {LEGAL_LINKS.map((link) => (

@@ -10,7 +10,6 @@ import {
   Plus,
   Presentation,
   Settings,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -24,7 +23,6 @@ const navItems = [
   { href: '/lessons/new', label: 'Create Lesson', icon: Plus },
   { href: '/lessons', label: 'Saved Lessons', icon: Library },
   { href: '/whiteboard', label: 'Whiteboard', icon: Presentation },
-  { href: '/advanced', label: 'Advanced Studio', icon: Sparkles },
   { href: '/billing', label: 'Plans', icon: CreditCard },
   { href: '/school', label: 'School', icon: Users },
   { href: '/settings', label: 'Settings', icon: Settings },

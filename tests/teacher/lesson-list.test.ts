@@ -39,6 +39,7 @@ describe('teacher dashboard mapping', () => {
       updatedAt: 2,
       sceneCount: 8,
       isTeacherLesson: false,
+      interactiveMode: false,
     });
   });
 });

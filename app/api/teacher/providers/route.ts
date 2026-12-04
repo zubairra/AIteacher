@@ -13,16 +13,21 @@ import {
 } from '@/lib/server/auth/credential-vault';
 import { isSameOriginMutation } from '@/lib/server/auth/request-security';
 import { resolveTeacherSessionRequest } from '@/lib/server/auth/session';
+import { studentForbidden } from '@/lib/server/student/http';
 
 export const runtime = 'nodejs';
 
 async function authenticated(request: Request) {
-  return resolveTeacherSessionRequest(request);
+  const user = await resolveTeacherSessionRequest(request);
+  if (!user) return Response.json({ error: 'Authentication required' }, { status: 401 });
+  const denied = await studentForbidden(user.id);
+  if (denied) return denied;
+  return user;
 }
 
 export async function GET(request: Request) {
   const user = await authenticated(request);
-  if (!user) return Response.json({ error: 'Authentication required' }, { status: 401 });
+  if (user instanceof Response) return user;
   const [credentials, preference] = await Promise.all([
     listTeacherProviderCredentials(user.id),
     getTeacherProviderPreference(user.id),
@@ -40,7 +45,7 @@ export async function POST(request: Request) {
   if (!isSameOriginMutation(request))
     return Response.json({ error: 'Invalid origin' }, { status: 403 });
   const user = await authenticated(request);
-  if (!user) return Response.json({ error: 'Authentication required' }, { status: 401 });
+  if (user instanceof Response) return user;
   const parsed = saveSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success || !isTeacherProviderId(parsed.data?.providerId ?? '')) {
     return Response.json({ error: 'Invalid provider configuration' }, { status: 400 });
@@ -78,7 +83,7 @@ export async function DELETE(request: Request) {
   if (!isSameOriginMutation(request))
     return Response.json({ error: 'Invalid origin' }, { status: 403 });
   const user = await authenticated(request);
-  if (!user) return Response.json({ error: 'Authentication required' }, { status: 401 });
+  if (user instanceof Response) return user;
   const parsed = providerSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success || !isTeacherProviderId(parsed.data.providerId)) {
     return Response.json({ error: 'Invalid provider' }, { status: 400 });
@@ -96,7 +101,7 @@ export async function PATCH(request: Request) {
   if (!isSameOriginMutation(request))
     return Response.json({ error: 'Invalid origin' }, { status: 403 });
   const user = await authenticated(request);
-  if (!user) return Response.json({ error: 'Authentication required' }, { status: 401 });
+  if (user instanceof Response) return user;
   const parsed = preferenceSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: 'Invalid preference' }, { status: 400 });
   try {

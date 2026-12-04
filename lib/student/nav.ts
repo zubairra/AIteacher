@@ -5,8 +5,10 @@ export const STUDENT_NAV = [
   { href: '/learn/profile', label: 'Profile' },
 ] as const;
 
-export function lessonPath(grantId: string): string {
-  return `/learn/lessons/${encodeURIComponent(grantId)}`;
+export function lessonPath(grantId: string, sessionId?: string): string {
+  const path = `/learn/lessons/${encodeURIComponent(grantId)}`;
+  if (!sessionId || !isSessionId(sessionId)) return path;
+  return `${path}?session=${encodeURIComponent(sessionId)}`;
 }
 
 export function sharePath(token: string): string {

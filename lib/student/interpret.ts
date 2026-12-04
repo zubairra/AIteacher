@@ -206,7 +206,7 @@ export function interpretTutorOutput(
 
   const parsed = extractJsonObject(raw);
   const record = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
-  const kind: PublicActivity['kind'] =
+  const declaredKind =
     record?.activity &&
     typeof record.activity === 'object' &&
     (record.activity as { kind?: unknown }).kind === 'flashcards'
@@ -218,6 +218,15 @@ export function interpretTutorOutput(
         : 'mcq';
   const limit = mode === 'practice' ? 1 : mode === 'revision' ? 2 : 3;
   let items = parseItems(record?.activity, limit);
+  const hasOptions = items.some((item) => (item.item.options?.length ?? 0) > 0);
+  const hasCardFace = items.some((item) => item.item.front);
+  const kind: PublicActivity['kind'] = hasCardFace
+    ? 'flashcards'
+    : hasOptions
+      ? 'mcq'
+      : declaredKind === 'mcq'
+        ? 'short'
+        : declaredKind;
   if (mode === 'exam' && items.length === 0) return { ok: false, reason: 'malformed-exam' };
   if (items.length === 0) {
     items = [fallbackQuestion(safeTopic, 'q1')];

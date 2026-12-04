@@ -1,6 +1,3 @@
-import Link from 'next/link';
-import { Sparkles } from 'lucide-react';
-
 import { CreateLessonForm } from '@/components/teacher/CreateLessonForm';
 import { UpgradeScreen } from '@/components/teacher/UpgradeScreen';
 import { isBillingEnabled } from '@/lib/config/feature-flags';
@@ -50,22 +47,6 @@ export default async function CreateLessonPage() {
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
         <CreateLessonForm />
       </div>
-      <details className="group mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600">
-          <Sparkles className="size-5 text-violet-600" aria-hidden="true" />
-          More options: Advanced Studio
-        </summary>
-        <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-          Need multi-agent interactive classrooms, course-material uploads, folders, or classroom
-          import? Advanced Studio is part of this workspace and saves to the same lesson library.
-        </p>
-        <Link
-          href="/advanced"
-          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-200 px-4 text-sm font-semibold text-violet-700 hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 dark:border-violet-800 dark:text-violet-200 dark:hover:bg-violet-950/50"
-        >
-          Open Advanced Studio
-        </Link>
-      </details>
     </div>
   );
 }

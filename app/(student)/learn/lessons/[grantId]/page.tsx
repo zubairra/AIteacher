@@ -2,17 +2,20 @@ import { notFound } from 'next/navigation';
 
 import { TutorChat } from '@/components/student/TutorChat';
 import { sceneTitles } from '@/lib/student/lesson-grounding';
-import { isGrantId } from '@/lib/student/nav';
+import { isGrantId, isSessionId } from '@/lib/student/nav';
 import { requireTeacherPageSession } from '@/lib/server/auth/session';
 import { studentStore } from '@/lib/server/student/firestore-store';
 import { toPublicMessage } from '@/lib/server/student/tutor-turn';
 
 export default async function StudentLessonPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ grantId: string }>;
+  searchParams: Promise<{ session?: string }>;
 }) {
   const { grantId } = await params;
+  const requestedSession = (await searchParams).session;
   if (!isGrantId(grantId)) notFound();
   const user = await requireTeacherPageSession();
   const store = studentStore();
@@ -22,7 +25,11 @@ export default async function StudentLessonPage({
   const sessions = (await store.listSessions(user.id)).filter(
     (session) => session.grantId === grant.id,
   );
-  const initial = sessions[0];
+  const requested =
+    requestedSession && isSessionId(requestedSession)
+      ? sessions.find((session) => session.id === requestedSession)
+      : undefined;
+  const initial = requested ?? sessions[0];
   const messages = initial ? await store.listMessages(user.id, initial.id) : [];
   return (
     <TutorChat

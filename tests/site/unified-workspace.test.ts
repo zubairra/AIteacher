@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 describe('one OrbitTeach workspace', () => {
-  it('shows Advanced Studio as a tab in the OrbitTeach shell with legal links', () => {
+  it('keeps one OrbitTeach shell and legal links, without a separate Advanced entry', () => {
     const html = renderToStaticMarkup(
       // eslint-disable-next-line react/no-children-prop
       createElement(TeacherShell, {
@@ -33,17 +33,22 @@ describe('one OrbitTeach workspace', () => {
     );
     expect(html).toContain('OrbitTeach');
     expect(html).not.toContain('SmartBoard');
-    expect(html).toContain('href="/advanced"');
-    expect(html).toContain('Advanced Studio');
+    expect(html).not.toContain('href="/advanced"');
+    expect(html).not.toContain('Advanced Studio');
     for (const href of ['/terms', '/privacy', '/credits', '/licenses']) {
       expect(html).toContain(`href="${href}"`);
     }
   });
 
-  it('credits OpenMAIC in the footer', () => {
+  it('keeps OpenMAIC attribution on the legal pages, not the footer', () => {
     const html = renderToStaticMarkup(createElement(SiteFooter));
-    expect(html).toContain('OpenMAIC');
-    expect(html).toContain('MIT License');
+    expect(html).toContain('OrbitTeach');
+    expect(html).not.toContain('OpenMAIC');
+    const credits = readFileSync(join(process.cwd(), 'app/credits/page.tsx'), 'utf8');
+    const licenses = readFileSync(join(process.cwd(), 'app/licenses/page.tsx'), 'utf8');
+    expect(credits).toContain('OpenMAIC');
+    expect(credits).toContain('MIT License');
+    expect(licenses).toContain('MIT License');
   });
 
   it('keeps the license page text identical to the repository LICENSE', () => {

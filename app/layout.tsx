@@ -32,7 +32,7 @@ import '@fontsource-variable/inter';
 export const metadata: Metadata = {
   title: 'OrbitTeach',
   description:
-    'OrbitTeach: AI-assisted lesson preparation for teachers and a personal AI tutor for students. Built on OpenMAIC.',
+    'OrbitTeach: AI-assisted lesson preparation for teachers and a personal AI tutor for students.',
 };
 
 export default function RootLayout({

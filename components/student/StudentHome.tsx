@@ -85,7 +85,7 @@ export function StudentHome({
             {sessions.slice(0, 8).map((session) => (
               <li key={session.id}>
                 <a
-                  href={lessonPath(session.grantId)}
+                  href={lessonPath(session.grantId, session.id)}
                   className="flex min-h-14 items-center justify-between px-4 text-sm"
                 >
                   <span className="font-medium">{session.title}</span>

@@ -50,9 +50,10 @@ export function TutorChat({
   initialSessionId?: string;
   initialMessages: PublicMessage[];
 }) {
-  const [sessionId, setSessionId] = useState(initialSessionId);
+  const knownSession = sessions.some((session) => session.id === initialSessionId);
+  const [sessionId, setSessionId] = useState(knownSession ? initialSessionId : undefined);
   const [sessionList, setSessionList] = useState(sessions);
-  const [messages, setMessages] = useState(initialMessages);
+  const [messages, setMessages] = useState(knownSession ? initialMessages : []);
   const [mode, setMode] = useState<TutorMode>('explain');
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState(false);

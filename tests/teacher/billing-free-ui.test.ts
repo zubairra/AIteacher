@@ -12,6 +12,16 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: () => undefined, refresh: () => undefined }),
 }));
 
+vi.mock('@/lib/import/use-import-classroom', () => ({
+  useImportClassroom: () => ({
+    importing: false,
+    phase: 'idle',
+    fileInputRef: { current: null },
+    triggerFileSelect: () => undefined,
+    handleFileChange: () => undefined,
+  }),
+}));
+
 import { BillingPausedNote } from '@/components/teacher/BillingPausedNote';
 import { TeacherDashboard } from '@/components/teacher/TeacherDashboard';
 import { TeacherShell, visibleTeacherNav } from '@/components/teacher/TeacherShell';
@@ -46,7 +56,6 @@ describe('pricing UI while billing is off', () => {
       'Create Lesson',
       'Saved Lessons',
       'Whiteboard',
-      'Advanced Studio',
       'Settings',
     ]);
     expect(visibleTeacherNav(true).map((item) => item.label)).toEqual([
@@ -54,7 +63,6 @@ describe('pricing UI while billing is off', () => {
       'Create Lesson',
       'Saved Lessons',
       'Whiteboard',
-      'Advanced Studio',
       'Plans',
       'School',
       'Settings',

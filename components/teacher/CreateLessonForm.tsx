@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { Loader2, Paperclip, Sparkles } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { GenerationToolbar } from '@/components/generation/generation-toolbar';
+import { InteractiveModeButton } from '@/components/generation/interactive-mode-button';
 import { SettingsDialog } from '@/components/settings';
+import { useTeacherProviderStatus } from '@/lib/teacher/use-teacher-provider-status';
 import { Button } from '@/components/ui/button';
 import { useSettingsStore } from '@/lib/store/settings';
 import {
@@ -88,6 +90,8 @@ export function CreateLessonForm() {
   const [customCurriculum, setCustomCurriculum] = useState('');
   const [teachingStyle, setTeachingStyle] = useState<TeachingStyle>('balanced');
   const [materials, setMaterials] = useState<SelectedCourseMaterial[]>([]);
+  const [interactiveMode, setInteractiveMode] = useState(false);
+  const providerStatus = useTeacherProviderStatus();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -166,6 +170,7 @@ export function CreateLessonForm() {
       const pdfConfig = settings.pdfProvidersConfig?.[settings.pdfProviderId];
       const session = await createTeacherGenerationSession(parsed.data, materials, {
         webSearch: settings.webSearchEnabled,
+        interactiveMode,
         pdfProviderId: settings.pdfProviderId,
         pdfProviderConfig: pdfConfig
           ? {
@@ -340,6 +345,46 @@ export function CreateLessonForm() {
             )}
           </div>
         </fieldset>
+
+        <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-950/50">
+          <div>
+            <h2 className="font-semibold">Classroom tools</h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              Interactive Mode builds activities into the lesson. It uses the same generator as a
+              standard lesson.
+            </p>
+          </div>
+          <InteractiveModeButton
+            pressed={interactiveMode}
+            label="Interactive Mode"
+            onPressedChange={setInteractiveMode}
+            disabled={generating}
+          />
+        </section>
+
+        <p className="text-sm text-slate-600 dark:text-slate-300" role="status">
+          {providerStatus.status === 'saved' ? (
+            <>
+              Saved key
+              {providerStatus.suffix ? (
+                <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 font-mono text-xs font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-100">
+                  ····{providerStatus.suffix}
+                </span>
+              ) : null}
+            </>
+          ) : providerStatus.status === 'missing' ? (
+            <>
+              No saved key yet.{' '}
+              <button
+                type="button"
+                className="font-semibold text-violet-700 underline underline-offset-2"
+                onClick={() => router.push('/settings')}
+              >
+                Add one in Settings
+              </button>
+            </>
+          ) : null}
+        </p>
 
         <section
           className="rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950/50"

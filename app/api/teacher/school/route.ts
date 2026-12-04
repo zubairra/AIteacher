@@ -2,6 +2,7 @@ import { apiError } from '@/lib/server/api-response';
 import { billingOffResponse } from '@/lib/server/billing/free-mode';
 import { isSameOriginMutation } from '@/lib/server/auth/request-security';
 import { resolveTeacherSessionRequest } from '@/lib/server/auth/session';
+import { studentForbidden } from '@/lib/server/student/http';
 import {
   inviteSchoolTeacher,
   readSchoolForAdmin,
@@ -15,6 +16,8 @@ export async function GET(request: Request) {
   if (paused) return paused;
   const user = await resolveTeacherSessionRequest(request);
   if (!user) return apiError('UNAUTHENTICATED', 401, 'Sign in to manage a school.');
+  const denied = await studentForbidden(user.id);
+  if (denied) return denied;
   const school = await readSchoolForAdmin(user.id);
   if (!school) return Response.json({ ok: true, school: null });
   return Response.json({ ok: true, school });
@@ -28,6 +31,8 @@ export async function POST(request: Request) {
   }
   const user = await resolveTeacherSessionRequest(request);
   if (!user) return apiError('UNAUTHENTICATED', 401, 'Sign in to manage a school.');
+  const denied = await studentForbidden(user.id);
+  if (denied) return denied;
   const body = (await request.json().catch(() => null)) as {
     action?: unknown;
     email?: unknown;

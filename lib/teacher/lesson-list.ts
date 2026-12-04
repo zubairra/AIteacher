@@ -10,6 +10,7 @@ export interface TeacherLessonListItem {
   updatedAt: number;
   sceneCount: number;
   isTeacherLesson: boolean;
+  interactiveMode: boolean;
 }
 
 export function toTeacherLessonListItem(stage: StageListItem): TeacherLessonListItem {
@@ -23,5 +24,6 @@ export function toTeacherLessonListItem(stage: StageListItem): TeacherLessonList
     updatedAt: stage.updatedAt,
     sceneCount: stage.sceneCount,
     isTeacherLesson: metadata !== undefined,
+    interactiveMode: stage.interactiveMode === true,
   };
 }

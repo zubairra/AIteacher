@@ -77,6 +77,7 @@ next-env.d.ts
 !/docs/SETUP-FIREBASE.md
 !/docs/SETUP-RAZORPAY.md
 !/docs/prelaunch-report.md
+!/docs/unification-report.md
 
 # Firebase emulator browser auth captured by the local cloud test
 e2e/.auth/

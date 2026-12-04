@@ -2,6 +2,7 @@ import { apiError } from '@/lib/server/api-response';
 import { billingOffResponse } from '@/lib/server/billing/free-mode';
 import { isSameOriginMutation } from '@/lib/server/auth/request-security';
 import { resolveTeacherSessionRequest } from '@/lib/server/auth/session';
+import { studentForbidden } from '@/lib/server/student/http';
 import {
   publicRazorpayMessage,
   razorpayCheckoutKeyId,
@@ -26,6 +27,8 @@ async function teacher(request: Request) {
     return { error: apiError('FORBIDDEN', 403, 'This request was not accepted.') };
   const user = await resolveTeacherSessionRequest(request);
   if (!user) return { error: apiError('UNAUTHENTICATED', 401, 'Sign in to manage billing.') };
+  const denied = await studentForbidden(user.id);
+  if (denied) return { error: denied };
   return { user };
 }
 
@@ -34,6 +37,8 @@ export async function GET(request: Request) {
   if (paused) return paused;
   const user = await resolveTeacherSessionRequest(request);
   if (!user) return apiError('UNAUTHENTICATED', 401, 'Sign in to manage billing.');
+  const denied = await studentForbidden(user.id);
+  if (denied) return denied;
   try {
     const record = await ensureTeacherTrial(user.id);
     return Response.json({ ok: true, billing: toTeacherBillingView(record, Date.now()) });

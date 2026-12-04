@@ -68,21 +68,20 @@ export function ShareLessonButton({ lessonId }: { lessonId: string }) {
     <>
       <button
         type="button"
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-violet-200 bg-white px-3 text-sm font-semibold text-violet-700 hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 dark:border-violet-800 dark:bg-transparent dark:text-violet-200 dark:hover:bg-violet-950/50"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-violet-600 px-3 text-sm font-semibold text-white shadow-sm hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
         onClick={() => void shareLesson()}
         aria-haspopup="dialog"
       >
         <Share2 className="size-4" aria-hidden="true" />
-        Share
-        <span className="sr-only"> with students</span>
+        Share with students
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Share with students</DialogTitle>
             <DialogDescription>
-              Students sign in with a student account, then enter the class code at Join lesson
-              or open the link.
+              Students sign in with a student account, then enter the class code at Join lesson or
+              open the link.
             </DialogDescription>
           </DialogHeader>
           {pending ? (

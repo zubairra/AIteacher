@@ -18,7 +18,7 @@ export default function CreditsPage() {
           OpenMAIC
         </a>{' '}
         (Open Multi-Agent Interactive Classroom) by THU-MAIC. The lesson generation pipeline,
-        slide renderer and editor, interactive classroom player, the Advanced Studio tools and
+        slide renderer and editor, interactive classroom player, and
         the <code>@openmaic/*</code> packages come from OpenMAIC. OpenMAIC is released under the
         MIT License, Copyright (c) 2026 THU-MAIC. We are grateful to its authors and
         contributors. OrbitTeach is not affiliated with or endorsed by THU-MAIC.

@@ -37,6 +37,14 @@ export async function requireTeacherRequest(
   return user;
 }
 
+/** 403 when the signed-in account is a student. Teachers and missing users pass. */
+export async function studentForbidden(userId: string): Promise<Response | null> {
+  if ((await readAccountRole(userId)) === 'student') {
+    return apiError('FORBIDDEN', 403, 'Sign in with a teacher account.');
+  }
+  return null;
+}
+
 export function isUser(value: TeacherSessionUser | Response): value is TeacherSessionUser {
   return !(value instanceof Response);
 }

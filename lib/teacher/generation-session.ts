@@ -12,6 +12,8 @@ import {
 
 export interface TeacherGenerationSettings {
   webSearch?: boolean;
+  /** Interactive Mode from the classroom tools, now part of lesson creation. */
+  interactiveMode?: boolean;
   pdfProviderId?: string;
   pdfProviderConfig?: {
     apiKey?: string;
@@ -62,6 +64,7 @@ export async function createTeacherGenerationSession(
         generationMode: 'teacher-led',
         teacherLesson: toTeacherLessonMetadata(normalizedRequest),
         webSearch: settings.webSearch || undefined,
+        interactiveMode: settings.interactiveMode || undefined,
       },
       pdfText: '',
       pdfImages: [],
