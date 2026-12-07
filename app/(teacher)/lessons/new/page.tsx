@@ -1,4 +1,5 @@
 import { CreateLessonForm } from '@/components/teacher/CreateLessonForm';
+import { isFreeLaunch } from '@/lib/server/free-launch';
 import { UpgradeScreen } from '@/components/teacher/UpgradeScreen';
 import { isBillingEnabled } from '@/lib/config/feature-flags';
 import { requireTeacherPageSession } from '@/lib/server/auth/session';
@@ -45,7 +46,7 @@ export default async function CreateLessonPage() {
         </p>
       </div>
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-        <CreateLessonForm />
+        <CreateLessonForm freeLaunch={isFreeLaunch()} />
       </div>
     </div>
   );

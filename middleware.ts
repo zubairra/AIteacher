@@ -1,20 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { isAgentRuntimeConfigured, isProWorkbenchEnabled } from '@/lib/config/feature-flags';
 import { verifyAccessTokenEdge } from '@/lib/server/access-token-edge';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Return an actual server-side 404 when either half of the workbench is off.
-  // Edge middleware cannot reliably inspect server-only deployment variables,
-  // so it enforces the public gate and leaves the complete runtime/database
-  // check to Node. A Node-hosted middleware uses the same gate as startup.
-  const canInspectServerRuntime = process.env.NEXT_RUNTIME !== 'edge';
-  const workbenchEnabled =
-    isProWorkbenchEnabled() && (!canInspectServerRuntime || isAgentRuntimeConfigured());
-  if (!workbenchEnabled && (pathname === '/workbench' || pathname.startsWith('/workbench/'))) {
-    return new NextResponse('Not found', { status: 404 });
+  // One product. The old Advanced Studio home, workspace, and workbench chat
+  // are the same lesson tools, reached from Create Lesson.
+  if (
+    pathname === '/advanced' ||
+    pathname.startsWith('/advanced/') ||
+    pathname === '/workspace' ||
+    pathname.startsWith('/workspace/') ||
+    pathname === '/workbench' ||
+    pathname.startsWith('/workbench/')
+  ) {
+    return NextResponse.redirect(new URL('/lessons/new', request.url));
   }
 
   const accessCode = process.env.ACCESS_CODE;

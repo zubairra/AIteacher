@@ -275,6 +275,18 @@ export interface LLMRetryOptions {
 
 const DEFAULT_VALIDATE = (text: string) => text.trim().length > 0;
 
+/** AI SDK errors carry `isRetryable`; 4xx (except 408/409/429) never succeed on retry. */
+export function isRetryableLlmError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return true;
+  const e = error as { name?: string; isRetryable?: unknown; statusCode?: unknown };
+  if (e.name === 'AbortError') return false;
+  if (typeof e.isRetryable === 'boolean') return e.isRetryable;
+  if (typeof e.statusCode === 'number') {
+    return e.statusCode >= 500 || [408, 409, 429].includes(e.statusCode);
+  }
+  return true;
+}
+
 // ---------------------------------------------------------------------------
 // Usage capture
 //
@@ -372,6 +384,10 @@ export async function callLLM<T extends GenerateTextParams>(
       return result;
     } catch (error) {
       lastError = error;
+
+      // Never spend another paid attempt once the caller cancelled, or when the
+      // provider says the request cannot succeed (bad key, bad request, etc.).
+      if (params.abortSignal?.aborted || !isRetryableLlmError(error)) break;
 
       if (attempt < maxAttempts) {
         log.warn(`[${source}] Call failed (attempt ${attempt}/${maxAttempts}), retrying...`, error);

@@ -15,6 +15,7 @@ import {
   resolveProxy,
 } from '@/lib/server/provider-config';
 import { ownerManagedProviderFallback } from '@/lib/server/owner-provider-fallback';
+import { freeLaunchServerModel, isFreeLaunch } from '@/lib/server/free-launch';
 import { validateUrlForSSRF } from '@/lib/server/ssrf-guard';
 import { fetchWithRedirectValidation } from '@/lib/server/fetch-with-redirect-validation';
 import {
@@ -27,6 +28,7 @@ import {
 import { resolveTeacherProviderCredential } from '@/lib/server/auth/credential-vault';
 import { serverProviderBaseUrlOverride } from '@/lib/server/auth/provider-endpoint';
 import { resolveTeacherSessionRequest } from '@/lib/server/auth/session';
+import { readAccountRole } from '@/lib/server/student/account';
 import { ProviderSetupError } from '@/lib/server/provider-setup-error';
 
 export interface ResolvedModel extends ModelWithInfo {
@@ -223,6 +225,19 @@ export async function resolveSignedInTeacherModel(
       thinkingConfig,
     });
   }
+  if (isFreeLaunch()) {
+    const launch = freeLaunchServerModel();
+    if (!launch) {
+      throw new ProviderSetupError('OrbitTeach is not available right now. Try again later.');
+    }
+    return resolveModel({
+      modelString: launch.modelString,
+      apiKey: launch.apiKey,
+      baseUrl: launch.baseUrl,
+      callerKeyAuthoritative: true,
+      thinkingConfig,
+    });
+  }
   const fallback = ownerManagedProviderFallback();
   if (!fallback) throw new ProviderSetupError();
   return resolveModel({
@@ -254,8 +269,21 @@ export async function resolveModelFromHeaders(
   thinkingConfig?: ThinkingConfig,
 ): Promise<ResolvedModel> {
   const teacher = await resolveTeacherSessionRequest(req);
-  if (teacher) {
+  if (teacher && (await readAccountRole(teacher.id)) !== 'student') {
     return resolveSignedInTeacherModel(teacher.id, thinkingConfig);
+  }
+  if (teacher && isFreeLaunch()) {
+    const launch = freeLaunchServerModel();
+    if (!launch) {
+      throw new ProviderSetupError('OrbitTeach is not available right now. Try again later.');
+    }
+    return resolveModel({
+      modelString: launch.modelString,
+      apiKey: launch.apiKey,
+      baseUrl: launch.baseUrl,
+      callerKeyAuthoritative: true,
+      thinkingConfig,
+    });
   }
   return resolveModel({
     modelString: req.headers.get('x-model') || undefined,

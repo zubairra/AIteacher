@@ -15,10 +15,35 @@ service cloud.firestore {
         // `request.resource` exists only on writes. Using it in a read rule
         // denies the owner's own get/list.
         allow read: if signedInAs(uid);
-        allow create, update: if signedInAs(uid) && request.resource.data.ownerUid == uid;
+        allow create, update: if signedInAs(uid)
+          && request.resource.data.ownerUid == uid
+          && (!('stageJson' in request.resource.data)
+            || (request.resource.data.stageJson is string
+              && request.resource.data.stageJson.size() < 800000))
+          && (!('outlineJson' in request.resource.data)
+            || request.resource.data.outlineJson == null
+            || (request.resource.data.outlineJson is string
+              && request.resource.data.outlineJson.size() < 800000));
         allow delete: if signedInAs(uid) && resource.data.ownerUid == uid;
         match /scenes/{sceneId} {
-          allow read, write: if signedInAs(uid);
+          allow read: if signedInAs(uid);
+          // Legacy docs store the scene object under `scene`. Encoded docs store
+          // a versioned JSON string so nested arrays (tables, paths) are legal.
+          allow create, update: if signedInAs(uid)
+            && (
+              (
+                request.resource.data.keys().hasOnly(['scene'])
+                && request.resource.data.scene is map
+              )
+              || (
+                request.resource.data.keys().hasOnly(['version', 'sceneJson', 'order'])
+                && request.resource.data.version == 2
+                && request.resource.data.sceneJson is string
+                && request.resource.data.sceneJson.size() < 800000
+                && request.resource.data.order is number
+              )
+            );
+          allow delete: if signedInAs(uid);
         }
       }
 
@@ -66,6 +91,48 @@ service cloud.firestore {
         // denied even to the owning user.
         allow read, write: if false;
       }
+
+      match /private/{docId} {
+        // Role and age confirmation. The server writes them. Clients cannot.
+        allow read, write: if false;
+      }
+
+      match /generationUsage/{docId} {
+        allow read, write: if false;
+      }
+
+      match /classroom/{docId} {
+        allow read, write: if false;
+      }
+
+      match /lessonShareIndex/{lessonId} {
+        allow read, write: if false;
+      }
+
+      match /lessonGrants/{grantId} {
+        allow read: if signedInAs(uid);
+        allow write: if false;
+      }
+
+      match /learning/{docId} {
+        allow read: if signedInAs(uid);
+        allow write: if false;
+      }
+
+      match /tutorSessions/{sessionId} {
+        allow read: if signedInAs(uid);
+        allow write: if false;
+
+        match /messages/{messageId} {
+          allow read: if signedInAs(uid);
+          allow write: if false;
+        }
+
+        match /keys/{messageId} {
+          // Answer keys stay on the server.
+          allow read, write: if false;
+        }
+      }
     }
 
     match /billingIndex/{subscriptionId} {
@@ -96,6 +163,30 @@ service cloud.firestore {
     }
 
     match /schoolInvites/{inviteId} {
+      allow read, write: if false;
+    }
+
+    match /classes/{classId} {
+      allow read, write: if false;
+
+      match /members/{memberId} {
+        allow read, write: if false;
+      }
+
+      match /lessons/{lessonId} {
+        allow read, write: if false;
+      }
+    }
+
+    match /joinCodes/{code} {
+      allow read, write: if false;
+    }
+
+    match /lessonShares/{token} {
+      allow read, write: if false;
+    }
+
+    match /generationUsage/{docId} {
       allow read, write: if false;
     }
 

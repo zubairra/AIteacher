@@ -139,7 +139,7 @@ export function TeacherTeachMode() {
           <h1 className="text-2xl font-semibold">Teach Mode is unavailable</h1>
           <p className="mt-3 text-slate-300">
             This lesson does not contain valid teacher lesson metadata. You can still open it in the
-            standard OpenMAIC experience.
+            lesson editor.
           </p>
           <button
             type="button"

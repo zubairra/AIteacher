@@ -106,6 +106,7 @@ describe('signed-in teacher model resolution', () => {
   });
 
   it('falls back to the server OpenRouter key when the teacher has not saved one', async () => {
+    process.env.FREE_LAUNCH = 'false';
     process.env.OPENROUTER_API_KEY = OWNER_KEY;
     process.env.OPENROUTER_BASE_URL = GATEWAY;
     process.env.OPENROUTER_MODELS = 'deepseek/deepseek-v4-flash';
@@ -126,6 +127,7 @@ describe('signed-in teacher model resolution', () => {
   });
 
   it('asks for a key instead of spending nothing when neither key exists', async () => {
+    process.env.FREE_LAUNCH = 'false';
     const { resolveSignedInTeacherModel } = await import('@/lib/server/resolve-model');
     const { ProviderSetupError } = await import('@/lib/server/provider-setup-error');
     const { generationSetupResponse } = await import('@/lib/server/auth/generation-access');

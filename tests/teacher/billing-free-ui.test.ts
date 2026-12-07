@@ -12,6 +12,16 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: () => undefined, refresh: () => undefined }),
 }));
 
+vi.mock('@/lib/import/use-import-classroom', () => ({
+  useImportClassroom: () => ({
+    importing: false,
+    phase: 'idle',
+    fileInputRef: { current: null },
+    triggerFileSelect: () => undefined,
+    handleFileChange: () => undefined,
+  }),
+}));
+
 import { BillingPausedNote } from '@/components/teacher/BillingPausedNote';
 import { TeacherDashboard } from '@/components/teacher/TeacherDashboard';
 import { TeacherShell, visibleTeacherNav } from '@/components/teacher/TeacherShell';

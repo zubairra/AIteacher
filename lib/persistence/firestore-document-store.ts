@@ -4,6 +4,7 @@ import type { DocumentStore, DocumentSummary, MaicDocument } from '@openmaic/sto
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -15,6 +16,15 @@ import {
   type WriteBatch,
 } from 'firebase/firestore';
 import { chunkWriteOperations } from '@/lib/persistence/firestore-batch';
+import {
+  FIRESTORE_DOCUMENT_ENCODING_VERSION,
+  decodeOutlineFromLessonData,
+  decodeSceneDocument,
+  decodeStageFromLessonData,
+  encodeJsonField,
+  encodeLessonDocumentPayload,
+  encodeSceneDocument,
+} from '@/lib/persistence/firestore-document-codec';
 
 import type { AppDocument, AppStage } from '@/lib/document-store/persistence-types';
 import { validateAppScene, validateAppStage } from '@/lib/document-store/validators';
@@ -71,22 +81,26 @@ export class FirestoreDocumentStore implements DocumentStore<AppScene, AppStage>
       if (!incoming.has(stored.id)) operations.push((batch) => batch.delete(stored.ref));
     }
     for (const scene of document.scenes) {
-      operations.push((batch) => batch.set(doc(lesson, 'scenes', scene.id), { scene }));
+      operations.push((batch) =>
+        batch.set(doc(lesson, 'scenes', scene.id), encodeSceneDocument(scene)),
+      );
     }
     operations.push((batch) =>
-      batch.set(lesson, {
-        version: 1,
-        ownerUid: uid,
-        stage: document.stage,
-        outline: document.outline ?? null,
-        dslVersion: document.dslVersion ?? null,
-        ...summary(
-          document.stage,
-          document.scenes.length,
-          Number(existing.data()?.createdAt ?? now),
-          now,
-        ),
-      }),
+      batch.set(
+        lesson,
+        encodeLessonDocumentPayload({
+          ownerUid: uid,
+          stage: document.stage,
+          outline: document.outline ?? null,
+          dslVersion: document.dslVersion ?? null,
+          summary: summary(
+            document.stage,
+            document.scenes.length,
+            Number(existing.data()?.createdAt ?? now),
+            now,
+          ),
+        }),
+      ),
     );
     await commitBatched(db, operations);
   }
@@ -97,18 +111,21 @@ export class FirestoreDocumentStore implements DocumentStore<AppScene, AppStage>
     const lesson = doc(db, firebaseLessonPath(uid, stageId));
     const [snapshot, scenes] = await Promise.all([
       getDoc(lesson),
-      getDocs(query(collection(lesson, 'scenes'), orderBy('scene.order', 'asc'))),
+      getDocs(collection(lesson, 'scenes')),
     ]);
     if (!snapshot.exists()) return null;
     const data = snapshot.data();
-    const stage = data.stage as AppStage;
-    const values = scenes.docs.map((item) => item.data().scene as AppScene);
+    const stage = decodeStageFromLessonData(data) as AppStage;
+    const values = scenes.docs
+      .map((item) => decodeSceneDocument(item.data()) as AppScene)
+      .sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
     validateAppStage(stage);
     values.forEach(validateAppScene);
+    const outline = decodeOutlineFromLessonData(data);
     return {
       stage,
       scenes: values,
-      ...(data.outline !== null && data.outline !== undefined ? { outline: data.outline } : {}),
+      ...(outline !== undefined ? { outline } : {}),
       ...(typeof data.dslVersion === 'string' ? { dslVersion: data.dslVersion } : {}),
     };
   }
@@ -161,7 +178,9 @@ export class FirestoreDocumentStore implements DocumentStore<AppScene, AppStage>
       const existing = await transaction.get(reference);
       if (!existing.exists()) throw new Error('Lesson not found');
       transaction.update(reference, {
-        stage,
+        version: FIRESTORE_DOCUMENT_ENCODING_VERSION,
+        stageJson: encodeJsonField(stage, 'This lesson'),
+        stage: deleteField(),
         ...summary(
           stage,
           Number(existing.data().sceneCount),
@@ -179,7 +198,7 @@ export class FirestoreDocumentStore implements DocumentStore<AppScene, AppStage>
     const lesson = doc(db, firebaseLessonPath(uid, stageId));
     if (!(await getDoc(lesson)).exists()) throw new Error('Lesson not found');
     await runTransaction(db, async (transaction) => {
-      transaction.set(doc(lesson, 'scenes', scene.id), { scene });
+      transaction.set(doc(lesson, 'scenes', scene.id), encodeSceneDocument(scene));
       transaction.update(lesson, { updatedAt: Date.now() });
     });
   }
@@ -189,7 +208,7 @@ export class FirestoreDocumentStore implements DocumentStore<AppScene, AppStage>
     const { db } = getFirebaseClient();
     const snapshot = await getDoc(doc(db, firebaseLessonPath(uid, stageId), 'scenes', sceneId));
     if (!snapshot.exists()) return null;
-    const scene = snapshot.data().scene as AppScene;
+    const scene = decodeSceneDocument(snapshot.data()) as AppScene;
     validateAppScene(scene);
     return scene;
   }

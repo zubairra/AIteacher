@@ -44,7 +44,7 @@ export const CHALK_PLANS = {
     period: 'monthly' as const,
     interval: 1,
     cycleCount: 120,
-    name: 'SmartBoard AI Pro',
+    name: 'OrbitTeach Pro',
   },
   max: {
     pricePaise: 49900,
@@ -52,7 +52,7 @@ export const CHALK_PLANS = {
     period: 'monthly' as const,
     interval: 1,
     cycleCount: 120,
-    name: 'SmartBoard AI Max',
+    name: 'OrbitTeach Max',
   },
   school: {
     pricePaisePerSeatPerMonth: 8900,
@@ -63,7 +63,7 @@ export const CHALK_PLANS = {
     period: 'yearly' as const,
     interval: 1,
     cycleCount: 10,
-    name: 'SmartBoard AI School',
+    name: 'OrbitTeach School',
   },
   topUp: { pricePaise: 39900, chalks: 100, name: '100 chalks' },
 } as const;

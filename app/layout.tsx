@@ -10,6 +10,7 @@ import { I18nProvider } from '@/lib/hooks/use-i18n';
 import { Toaster } from '@/components/ui/sonner';
 import { ServerProvidersInit } from '@/components/server-providers-init';
 import { StorageHealthNotice } from '@/components/storage-health-notice';
+import { StageSaveNotice } from '@/components/stage-save-notice';
 import { AccessCodeGuard } from '@/components/access-code-guard';
 import { ProSwapWatcher } from '@/components/workbench/ProSwapWatcher';
 
@@ -29,9 +30,9 @@ import { ProSwapWatcher } from '@/components/workbench/ProSwapWatcher';
 import '@fontsource-variable/inter';
 
 export const metadata: Metadata = {
-  title: 'SmartBoard AI',
+  title: 'OrbitTeach',
   description:
-    'AI-assisted lesson preparation for human teachers and physical classrooms, built on OpenMAIC.',
+    'OrbitTeach: AI-assisted lesson preparation for teachers and a personal AI tutor for students.',
 };
 
 export default function RootLayout({
@@ -55,6 +56,7 @@ export default function RootLayout({
                 persistence is already broken, and a toast raised before its
                 host exists has nowhere to go. */}
             <StorageHealthNotice />
+            <StageSaveNotice />
           </I18nProvider>
         </ThemeProvider>
       </body>
