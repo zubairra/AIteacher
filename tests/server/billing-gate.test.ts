@@ -76,6 +76,7 @@ describe('generation while billing is off', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     vi.stubEnv('BILLING_ENABLED', '');
+    vi.stubEnv('FREE_LAUNCH', 'false');
     vi.stubEnv('FREE_LESSON_DAILY_CAP', '2');
     resolveTeacherSessionRequest.mockResolvedValue(teacher);
     reserveLessonChalk.mockResolvedValue('denied');

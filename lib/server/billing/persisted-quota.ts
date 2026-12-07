@@ -7,6 +7,12 @@ import {
   utcDay,
 } from '@/lib/student/quota';
 import { freeLessonDailyCap, takeFreeLessonSlot } from '@/lib/server/billing/free-mode';
+import {
+  freeLaunchLessonDailyCap,
+  freeLaunchMessageDailyCap,
+  isFreeLaunch,
+  takeFreeMessageSlot,
+} from '@/lib/server/free-launch';
 
 export interface QuotaTxn {
   get(path: string): Promise<QuotaSnapshot | null>;
@@ -84,15 +90,34 @@ export async function consumeTeacherLessonAllowance(
   uid: string,
   now = Date.now(),
 ): Promise<boolean> {
+  const cap = isFreeLaunch() ? freeLaunchLessonDailyCap() : freeLessonDailyCap();
   if (process.env.VITEST === 'true' && process.env.GENERATION_QUOTA_STORE !== 'firestore') {
-    return takeFreeLessonSlot(uid, now);
+    return takeFreeLessonSlot(uid, now, cap);
   }
   const { firebaseAdminDb } = await import('@/lib/server/firebase/admin');
   const result = await reserveQuotaPaths(firebaseQuotaDb(firebaseAdminDb()), utcDay(now), [
     {
       id: 'actor',
       path: `users/${uid}/generationUsage/teacherLessons`,
-      cap: freeLessonDailyCap(),
+      cap,
+    },
+  ]);
+  return result.status === 'ok';
+}
+
+/** Per-user message cap while free launch is on. No-op when the flag is off. */
+export async function consumeUserMessageAllowance(uid: string, now = Date.now()): Promise<boolean> {
+  if (!isFreeLaunch()) return true;
+  const cap = freeLaunchMessageDailyCap();
+  if (process.env.VITEST === 'true' && process.env.GENERATION_QUOTA_STORE !== 'firestore') {
+    return takeFreeMessageSlot(uid, now);
+  }
+  const { firebaseAdminDb } = await import('@/lib/server/firebase/admin');
+  const result = await reserveQuotaPaths(firebaseQuotaDb(firebaseAdminDb()), utcDay(now), [
+    {
+      id: 'actor',
+      path: `users/${uid}/generationUsage/dailyMessages`,
+      cap,
     },
   ]);
   return result.status === 'ok';

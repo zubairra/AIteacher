@@ -4,6 +4,7 @@ import { apiError } from '@/lib/server/api-response';
 import { isBillingEnabled } from '@/lib/config/feature-flags';
 import { rememberLessonHold } from '@/lib/server/billing/lesson-chalk';
 import { FREE_LESSON_LIMIT_MESSAGE } from '@/lib/server/billing/free-mode';
+import { FREE_LAUNCH_LESSON_LIMIT_MESSAGE, isFreeLaunch } from '@/lib/server/free-launch';
 import { consumeTeacherLessonAllowance } from '@/lib/server/billing/persisted-quota';
 import { readAccountRole } from '@/lib/server/student/account';
 import { ensureTeacherTrial, reserveLessonChalk } from '@/lib/server/billing/store';
@@ -29,10 +30,14 @@ export async function requireTeacherGeneration(
   if ((await readAccountRole(teacher.id)) === 'student') {
     return apiError('FORBIDDEN', 403, 'Sign in with a teacher account to generate a lesson.');
   }
-  if (!isBillingEnabled()) {
+  if (isFreeLaunch() || !isBillingEnabled()) {
     try {
       if (options?.lesson && !(await consumeTeacherLessonAllowance(teacher.id))) {
-        return apiError('RATE_LIMITED', 429, FREE_LESSON_LIMIT_MESSAGE);
+        return apiError(
+          'RATE_LIMITED',
+          429,
+          isFreeLaunch() ? FREE_LAUNCH_LESSON_LIMIT_MESSAGE : FREE_LESSON_LIMIT_MESSAGE,
+        );
       }
     } catch {
       return apiError(

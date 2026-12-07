@@ -26,9 +26,12 @@ function utcDay(now: number): string {
   return new Date(now).toISOString().slice(0, 10);
 }
 
-/** True when this lesson start is still inside the free daily cap. */
-export function takeFreeLessonSlot(uid: string, now = Date.now()): boolean {
-  const cap = freeLessonDailyCap();
+/** True when this lesson start is still inside the given daily cap. */
+export function takeFreeLessonSlot(
+  uid: string,
+  now = Date.now(),
+  cap = freeLessonDailyCap(),
+): boolean {
   if (cap === 0) return true;
   const day = utcDay(now);
   if (usage.size > 5000) {

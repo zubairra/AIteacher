@@ -1,3 +1,4 @@
+import { FREE_LAUNCH_MESSAGE_LIMIT_MESSAGE, isFreeLaunch } from '@/lib/server/free-launch';
 import { gradeActivity } from '@/lib/student/activity';
 import {
   BLANK_ANSWER_ERROR,
@@ -183,7 +184,9 @@ async function prepareTurn(
     const error =
       reservation.scope === 'global'
         ? 'The tutor is busy today. Please try again tomorrow.'
-        : "You've reached today's tutor limit. Saved conversations are still available.";
+        : isFreeLaunch()
+          ? FREE_LAUNCH_MESSAGE_LIMIT_MESSAGE
+          : "You've reached today's tutor limit. Saved conversations are still available.";
     return failure(429, 'RATE_LIMITED', error);
   }
 

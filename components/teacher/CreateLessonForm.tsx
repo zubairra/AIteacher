@@ -77,7 +77,7 @@ function Field({
 const controlClass =
   'min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base shadow-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 dark:border-slate-700 dark:bg-slate-950 dark:focus:ring-violet-900';
 
-export function CreateLessonForm() {
+export function CreateLessonForm({ freeLaunch = false }: { freeLaunch?: boolean }) {
   const router = useRouter();
   const [subject, setSubject] = useState('');
   const [customSubject, setCustomSubject] = useState('');
@@ -362,29 +362,31 @@ export function CreateLessonForm() {
           />
         </section>
 
-        <p className="text-sm text-slate-600 dark:text-slate-300" role="status">
-          {providerStatus.status === 'saved' ? (
-            <>
-              Saved key
-              {providerStatus.suffix ? (
-                <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 font-mono text-xs font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-100">
-                  ····{providerStatus.suffix}
-                </span>
-              ) : null}
-            </>
-          ) : providerStatus.status === 'missing' ? (
-            <>
-              No saved key yet.{' '}
-              <button
-                type="button"
-                className="font-semibold text-violet-700 underline underline-offset-2"
-                onClick={() => router.push('/settings')}
-              >
-                Add one in Settings
-              </button>
-            </>
-          ) : null}
-        </p>
+        {freeLaunch ? null : (
+          <p className="text-sm text-slate-600 dark:text-slate-300" role="status">
+            {providerStatus.status === 'saved' ? (
+              <>
+                Saved key
+                {providerStatus.suffix ? (
+                  <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 font-mono text-xs font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-100">
+                    ····{providerStatus.suffix}
+                  </span>
+                ) : null}
+              </>
+            ) : providerStatus.status === 'missing' ? (
+              <>
+                No saved key yet.{' '}
+                <button
+                  type="button"
+                  className="font-semibold text-violet-700 underline underline-offset-2"
+                  onClick={() => router.push('/settings')}
+                >
+                  Add one in Settings
+                </button>
+              </>
+            ) : null}
+          </p>
+        )}
 
         <section
           className="rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950/50"
@@ -407,6 +409,7 @@ export function CreateLessonForm() {
                   onPdfError={setGeneralError}
                   materialsLocked={generating}
                   onSettingsOpen={openSettings}
+                  freeLaunch={freeLaunch}
                 />
               </div>
             </div>
@@ -419,7 +422,7 @@ export function CreateLessonForm() {
             className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
           >
             {generalError}
-            {generalError.startsWith('AI provider setup required') ? (
+            {!freeLaunch && generalError.startsWith('AI provider setup required') ? (
               <button
                 type="button"
                 className="ml-3 font-semibold underline underline-offset-4"

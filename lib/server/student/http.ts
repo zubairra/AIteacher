@@ -8,6 +8,7 @@ import {
 } from '@/lib/server/billing/persisted-quota';
 import { readAccountRole } from '@/lib/server/student/account';
 import { studentTutorDailyCap, studentTutorGlobalDailyCap, utcDay } from '@/lib/student/quota';
+import { freeLaunchMessageDailyCap, isFreeLaunch } from '@/lib/server/free-launch';
 
 export async function requireStudentRequest(
   request: Request,
@@ -60,8 +61,10 @@ export async function reserveStudentTutorQuota(
   const slots = [
     {
       id: 'student',
-      path: `users/${studentUid}/generationUsage/studentTutor`,
-      cap: studentTutorDailyCap(),
+      path: isFreeLaunch()
+        ? `users/${studentUid}/generationUsage/dailyMessages`
+        : `users/${studentUid}/generationUsage/studentTutor`,
+      cap: isFreeLaunch() ? freeLaunchMessageDailyCap() : studentTutorDailyCap(),
     },
     {
       id: 'global',

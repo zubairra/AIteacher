@@ -2,7 +2,9 @@
 
 ## Free until you turn billing on
 
-SmartBoard launches free. `BILLING_ENABLED` defaults to off. Teachers can generate lessons with no chalk limit and no trial. The Plans page, its nav links, the chalks counter, the trial banner, out-of-chalks prompts, top-up buttons, and school billing stay hidden. A direct visit to Plans or School shows a short "free for now" note. The Razorpay webhook stays inert (`{ "result": "disabled" }`) and checkout answers 404, so no Razorpay keys are required for the app to start or build.
+SmartBoard launches free. `BILLING_ENABLED` defaults to off. While it is off, free launch is on unless `FREE_LAUNCH=false`. See [free-launch.md](./free-launch.md). The server OpenRouter key is `OPENROUTER_API_KEY` and must not be copied into a public variable.
+
+Teachers can generate lessons with no chalk limit and no trial. The Plans page, its nav links, the chalks counter, the trial banner, out-of-chalks prompts, top-up buttons, and school billing stay hidden. A direct visit to Plans or School shows a short "free for now" note. The Razorpay webhook stays inert (`{ "result": "disabled" }`) and checkout answers 404, so no Razorpay keys are required for the app to start or build.
 
 To turn subscriptions on later, set both of these and restart the server:
 

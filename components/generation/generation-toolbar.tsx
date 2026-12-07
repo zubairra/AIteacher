@@ -51,6 +51,8 @@ export interface GenerationToolbarProps {
    * when no usable LLM provider exists (#580: the homepage must never dead-end).
    */
   onSettingsOpen?: (section: SettingsSection) => void;
+  /** Free launch provides the model. Hide the "set up a key" prompt. */
+  freeLaunch?: boolean;
 }
 
 // ─── Component ───────────────────────────────────────────────
@@ -61,6 +63,7 @@ export function GenerationToolbar({
   onPdfError,
   materialsLocked = false,
   onSettingsOpen,
+  freeLaunch = false,
 }: GenerationToolbarProps) {
   const { t } = useI18n();
   const pdfProviderId = useSettingsStore((s) => s.pdfProviderId);
@@ -168,7 +171,9 @@ export function GenerationToolbar({
   return (
     <div className="flex items-center gap-1 flex-wrap">
       {/* ── Model selection: pill (picker popover) or Set-up CTA (#580) ── */}
-      {llmPickerGroups.length > 0 ? (
+      {freeLaunch ? (
+        <span className={pillActive}>Included model</span>
+      ) : llmPickerGroups.length > 0 ? (
         <ModelPicker
           groups={llmPickerGroups}
           value={providerId && modelId ? { providerId, modelId } : null}
